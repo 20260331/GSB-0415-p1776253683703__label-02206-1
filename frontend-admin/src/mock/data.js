@@ -21,12 +21,12 @@ export const mockRoles = [
 ]
 
 // 店铺管理 Mock 数据
-export const mockShops = [
-  { id: 1, name: '品牌旗舰店A', code: 'SHOP001', sapCode: 'SAP-A001', brandFeeRate: '5%', brand: '耐克', channel: '天猫', company: '某某科技有限公司', shortName: '旗舰A', settlementMethod: '月结', settlementNote: '每月15日结算', status: '营业中' },
-  { id: 2, name: '品牌专卖店B', code: 'SHOP002', sapCode: 'SAP-B002', brandFeeRate: '3%', brand: '阿迪达斯', channel: '京东', company: '某某贸易有限公司', shortName: '专卖B', settlementMethod: '季结', settlementNote: '每季度末结算', status: '营业中' },
-  { id: 3, name: '折扣店C', code: 'SHOP003', sapCode: 'SAP-C003', brandFeeRate: '8%', brand: '李宁', channel: '唯品会', company: '某某商贸有限公司', shortName: '折扣C', settlementMethod: '月结', settlementNote: '每月20日结算', status: '暂停营业' },
-  { id: 4, name: '旗舰店D', code: 'SHOP004', sapCode: 'SAP-D004', brandFeeRate: '4%', brand: '安踏', channel: '拼多多', company: '某某实业有限公司', shortName: '旗舰D', settlementMethod: '半月结', settlementNote: '每月1日和15日结算', status: '营业中' },
-  { id: 5, name: '奥莱店E', code: 'SHOP005', sapCode: 'SAP-E005', brandFeeRate: '6%', brand: '特步', channel: '抖音', company: '某某电商有限公司', shortName: '奥莱E', settlementMethod: '月结', settlementNote: '每月25日结算', status: '营业中' }
+export const mock_shops = [
+  { id: 1, name: '品牌旗舰店A', code: 'SHOP001', sap_code: 'SAP-A001', brand_fee_rate: '5%', brand: '耐克', channel: '天猫', company: '某某科技有限公司', short_name: '旗舰A', settlement_method: '月结', settlement_note: '每月15日结算', status: '营业中' },
+  { id: 2, name: '品牌专卖店B', code: 'SHOP002', sap_code: 'SAP-B002', brand_fee_rate: '3%', brand: '阿迪达斯', channel: '京东', company: '某某贸易有限公司', short_name: '专卖B', settlement_method: '季结', settlement_note: '每季度末结算', status: '营业中' },
+  { id: 3, name: '折扣店C', code: 'SHOP003', sap_code: 'SAP-C003', brand_fee_rate: '8%', brand: '李宁', channel: '唯品会', company: '某某商贸有限公司', short_name: '折扣C', settlement_method: '月结', settlement_note: '每月20日结算', status: '暂停营业' },
+  { id: 4, name: '旗舰店D', code: 'SHOP004', sap_code: 'SAP-D004', brand_fee_rate: '4%', brand: '安踏', channel: '拼多多', company: '某某实业有限公司', short_name: '旗舰D', settlement_method: '半月结', settlement_note: '每月1日和15日结算', status: '营业中' },
+  { id: 5, name: '奥莱店E', code: 'SHOP005', sap_code: 'SAP-E005', brand_fee_rate: '6%', brand: '特步', channel: '抖音', company: '某某电商有限公司', short_name: '奥莱E', settlement_method: '月结', settlement_note: '每月25日结算', status: '营业中' }
 ]
 
 // 商品管理 Mock 数据
