@@ -6,17 +6,24 @@
 
     <div class="search-area">
       <el-form :inline="true" :model="searchForm">
-        <el-form-item label="店铺名">
-          <el-input v-model="searchForm.name" placeholder="请输入店铺名" clearable />
+        <el-form-item label="店铺名/编码">
+          <el-input v-model="searchForm.keyword" placeholder="搜索店铺名/编码/SAP编码" clearable style="width: 220px" />
         </el-form-item>
         <el-form-item label="品牌">
-          <el-select v-model="searchForm.brand" placeholder="请选择品牌" clearable style="width: 140px">
+          <el-select v-model="searchForm.brand" placeholder="请选择品牌" clearable style="width: 120px">
             <el-option v-for="b in brands" :key="b" :label="b" :value="b" />
           </el-select>
         </el-form-item>
         <el-form-item label="渠道">
-          <el-select v-model="searchForm.channel" placeholder="请选择渠道" clearable style="width: 140px">
+          <el-select v-model="searchForm.channel" placeholder="请选择渠道" clearable style="width: 120px">
             <el-option v-for="c in channels" :key="c" :label="c" :value="c" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="结算方式">
+          <el-select v-model="searchForm.settlement_method" placeholder="结算方式" clearable style="width: 120px">
+            <el-option label="月结" value="月结" />
+            <el-option label="季结" value="季结" />
+            <el-option label="半月结" value="半月结" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
@@ -28,6 +35,7 @@
         <el-form-item>
           <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
+          <el-button type="success" :icon="Plus" @click="handleAdd">新增店铺</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -39,25 +47,30 @@
       </div>
       <el-table :data="tableData" v-loading="tableLoading" stripe border style="width: 100%" :header-cell-style="{ background: '#fafafa' }">
         <el-table-column prop="id" label="ID" width="50" align="center" />
-        <el-table-column prop="name" label="店铺名" min-width="140" />
+        <el-table-column prop="name" label="店铺名" min-width="160" />
+        <el-table-column prop="short_name" label="简称" width="80" />
         <el-table-column prop="code" label="店铺编码" width="100" />
-        <el-table-column prop="sapCode" label="SAP店铺编码" width="120" />
-        <el-table-column prop="brandFeeRate" label="品牌费提点" width="100" align="center" />
+        <el-table-column prop="sap_code" label="SAP店铺编码" width="120" />
         <el-table-column prop="brand" label="品牌" width="100" />
         <el-table-column prop="channel" label="渠道" width="80" />
-        <el-table-column prop="company" label="公司主体" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="shortName" label="简称" width="80" />
-        <el-table-column prop="settlementMethod" label="财务结算方式" width="110" />
-        <el-table-column prop="settlementNote" label="结算说明" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="brand_fee_rate" label="品牌费提点" width="100" align="center">
+          <template #default="{ row }">
+            <span style="color: #409eff; font-weight: 500">{{ row.brand_fee_rate }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="company" label="公司主体" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="settlement_method" label="结算方式" width="100" />
+        <el-table-column prop="settlement_note" label="结算说明" min-width="120" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === '营业中' ? 'success' : 'warning'" size="small">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" align="center" fixed="right">
+        <el-table-column label="操作" width="180" align="center" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
-              <el-button type="primary" link size="small" @click="handleEdit(row)">编辑</el-button>
+              <el-button type="primary" link size="small" @click="handleView(row)">查看</el-button>
+              <el-button type="success" link size="small" @click="handleEdit(row)">编辑</el-button>
               <el-button type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
             </div>
           </template>
@@ -90,13 +103,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="SAP编码" prop="sapCode">
-              <el-input v-model="formData.sapCode" placeholder="请输入" />
+            <el-form-item label="SAP编码" prop="sap_code">
+              <el-input v-model="formData.sap_code" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="品牌费提点" prop="brandFeeRate">
-              <el-input v-model="formData.brandFeeRate" placeholder="如 5">
+            <el-form-item label="品牌费提点" prop="brand_fee_rate">
+              <el-input v-model="formData.brand_fee_rate" placeholder="如 5">
                 <template #append>%</template>
               </el-input>
             </el-form-item>
@@ -121,21 +134,21 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="简称" prop="shortName">
-              <el-input v-model="formData.shortName" placeholder="请输入" />
+            <el-form-item label="简称" prop="short_name">
+              <el-input v-model="formData.short_name" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="结算方式" prop="settlementMethod">
-              <el-select v-model="formData.settlementMethod" placeholder="请选择" style="width: 100%">
+            <el-form-item label="结算方式" prop="settlement_method">
+              <el-select v-model="formData.settlement_method" placeholder="请选择" style="width: 100%">
                 <el-option label="月结" value="月结" />
-                <el-option label="半月结" value="半月结" />
                 <el-option label="季结" value="季结" />
+                <el-option label="半月结" value="半月结" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="状态">
+            <el-form-item label="状态" prop="status">
               <el-select v-model="formData.status" placeholder="请选择" style="width: 100%">
                 <el-option label="营业中" value="营业中" />
                 <el-option label="暂停营业" value="暂停营业" />
@@ -143,21 +156,30 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="结算说明">
-              <el-input v-model="formData.settlementNote" type="textarea" :rows="2" placeholder="请输入结算说明" />
+            <el-form-item label="结算说明" prop="settlement_note">
+              <el-input v-model="formData.settlement_note" type="textarea" :rows="3" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">
+          {{ dialogTitle === '查看店铺' ? '关闭' : '取消' }}
+        </el-button>
+        <el-button 
+          v-if="dialogTitle !== '查看店铺'" 
+          type="primary" 
+          :loading="submitLoading" 
+          @click="handleSubmit"
+        >
+          确定
+        </el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 店铺管理页面
  *
@@ -169,17 +191,109 @@
  * 功能：搜索筛选、分页、新增、编辑、删除、CSV 导出
  */
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Search, Refresh, Plus, Download } from '@element-plus/icons-vue'
 import { mockShops } from '@/mock/data'
+
+/** 店铺数据类型定义 */
+interface Shop {
+  id: number
+  name: string
+  code: string
+  sap_code: string
+  brand_fee_rate: string
+  brand: string
+  channel: string
+  company: string
+  short_name: string
+  settlement_method: string
+  settlement_note: string
+  status: '营业中' | '暂停营业'
+}
+
+/** 搜索表单类型定义 */
+interface SearchForm {
+  keyword: string
+  brand: string
+  channel: string
+  settlement_method: string
+  status: string
+}
+
+/** 店铺表单类型定义 */
+interface ShopForm {
+  name: string
+  code: string
+  sap_code: string
+  brand_fee_rate: string
+  brand: string
+  channel: string
+  company: string
+  short_name: string
+  settlement_method: string
+  settlement_note: string
+  status: '营业中' | '暂停营业'
+}
+
+/** 分页类型定义 */
+interface Pagination {
+  page: number
+  size: number
+  total: number
+}
 
 /** localStorage 缓存 key，用于持久化店铺数据 */
 const CACHE_KEY = 'cache_shops'
 
-/** 从 localStorage 加载数据，无缓存时回退到 mock 初始数据 */
+/**
+ * 驼峰命名转下划线命名
+ * @param {string} str 驼峰格式字符串
+ * @returns {string} 下划线格式字符串
+ */
+function camelToSnake(str) {
+  return str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)
+}
+
+/**
+ * 转换店铺对象字段为下划线格式
+ * @param {Object} shop 店铺对象
+ * @returns {Object} 转换后的店铺对象
+ */
+function convertShopFields(shop) {
+  const converted = { ...shop }
+  // 驼峰字段映射
+  const fieldMap = {
+    sapCode: 'sap_code',
+    brandFeeRate: 'brand_fee_rate',
+    shortName: 'short_name',
+    settlementMethod: 'settlement_method',
+    settlementNote: 'settlement_note'
+  }
+  
+  Object.keys(fieldMap).forEach(camelKey => {
+    const snakeKey = fieldMap[camelKey]
+    if (converted[camelKey] !== undefined && converted[snakeKey] === undefined) {
+      converted[snakeKey] = converted[camelKey]
+      delete converted[camelKey]
+    }
+  })
+  
+  return converted
+}
+
+/** 从 localStorage 加载数据，无缓存时回退到 mock 初始数据，自动兼容旧格式 */
 function loadData() {
   const cached = localStorage.getItem(CACHE_KEY)
-  return cached ? JSON.parse(cached) : [...mockShops]
+  if (!cached) return [...mockShops]
+  
+  try {
+    const data = JSON.parse(cached)
+    // 转换所有店铺字段为下划线格式
+    return data.map(convertShopFields)
+  } catch (e) {
+    console.error('加载店铺数据失败，回退到初始数据', e)
+    return [...mockShops]
+  }
 }
 
 /** 将当前数据快照写入 localStorage，实现浏览器端持久化 */
@@ -187,21 +301,21 @@ function saveData() {
   localStorage.setItem(CACHE_KEY, JSON.stringify(allData.value))
 }
 
-const brands = ['耐克', '阿迪达斯', '李宁', '安踏', '特步']
-const channels = ['天猫', '京东', '唯品会', '拼多多', '抖音']
+const brands = ['耐克', '阿迪达斯', '李宁', '安踏', '特步'] as const
+const channels = ['天猫', '京东', '唯品会', '拼多多', '抖音'] as const
 
-const searchForm = reactive({ name: '', brand: '', channel: '', status: '' })
-const allData = ref(loadData())
+const searchForm = reactive<SearchForm>({ keyword: '', brand: '', channel: '', settlement_method: '', status: '' })
+const allData = ref<Shop[]>(loadData())
 const dialogVisible = ref(false)
 const dialogTitle = ref('新增店铺')
 const submitLoading = ref(false)
-const formRef = ref(null)
-const editingId = ref(null)
+const formRef = ref<FormInstance | null>(null)
+const editingId = ref<number | null>(null)
 const exportLoading = ref(false)
 
-const formData = reactive({
-  name: '', code: '', sapCode: '', brandFeeRate: '', brand: '', channel: '',
-  company: '', shortName: '', settlementMethod: '', settlementNote: '', status: '营业中'
+const formData = reactive<ShopForm>({
+  name: '', code: '', sap_code: '', brand_fee_rate: '', brand: '', channel: '',
+  company: '', short_name: '', settlement_method: '', settlement_note: '', status: '营业中'
 })
 
 // 品牌费提点验证：0-100的数字，最多2位小数
@@ -242,22 +356,27 @@ const sapCodeValidator = (rule, value, callback) => {
   }
 }
 
-const formRules = {
+const formRules: FormRules<ShopForm> = {
   name: [
     { required: true, message: '请输入店铺名', trigger: 'blur' },
     { min: 2, max: 50, message: '店铺名长度为2-50个字符', trigger: 'blur' }
   ],
   code: [{ required: true, validator: codeValidator, trigger: 'blur' }],
-  sapCode: [{ validator: sapCodeValidator, trigger: 'blur' }],
-  brandFeeRate: [{ validator: brandFeeRateValidator, trigger: 'blur' }],
+  sap_code: [{ validator: sapCodeValidator, trigger: 'blur' }],
+  brand_fee_rate: [{ validator: brandFeeRateValidator, trigger: 'blur' }],
   brand: [{ required: true, message: '请选择品牌', trigger: 'change' }],
   channel: [{ required: true, message: '请选择渠道', trigger: 'change' }],
-  company: [{ max: 100, message: '公司主体不超过100个字符', trigger: 'blur' }],
-  shortName: [{ max: 20, message: '简称不超过20个字符', trigger: 'blur' }],
-  settlementMethod: [{ required: true, message: '请选择结算方式', trigger: 'change' }]
+  company: [{ required: true, message: '请输入公司主体', trigger: 'blur' }, { max: 100, message: '公司主体不超过100个字符', trigger: 'blur' }],
+  short_name: [{ max: 20, message: '简称不超过20个字符', trigger: 'blur' }],
+  settlement_method: [{ required: true, message: '请选择结算方式', trigger: 'change' }],
+  status: [{ required: true, message: '请选择状态', trigger: 'change' }]
 }
 
-const pagination = reactive({ page: 1, size: 10, total: 0 })
+const pagination = reactive<Pagination>({
+  page: 1,
+  size: 10,
+  total: 0
+})
 const tableLoading = ref(false)
 let loadingTimer = null
 
@@ -280,9 +399,14 @@ const triggerTableLoading = () => {
  */
 const tableData = computed(() => {
   let data = allData.value
-  if (searchForm.name) data = data.filter(d => d.name.includes(searchForm.name))
+  if (searchForm.keyword) data = data.filter(d => 
+    d.name.includes(searchForm.keyword) || 
+    d.code.includes(searchForm.keyword) || 
+    d.sap_code.includes(searchForm.keyword)
+  )
   if (searchForm.brand) data = data.filter(d => d.brand === searchForm.brand)
   if (searchForm.channel) data = data.filter(d => d.channel === searchForm.channel)
+  if (searchForm.settlement_method) data = data.filter(d => d.settlement_method === searchForm.settlement_method)
   if (searchForm.status) data = data.filter(d => d.status === searchForm.status)
   pagination.total = data.length
   const start = (pagination.page - 1) * pagination.size
@@ -311,7 +435,7 @@ const handleSearch = () => {
   triggerTableLoading()
 }
 const handleReset = () => {
-  Object.assign(searchForm, { name: '', brand: '', channel: '', status: '' })
+  Object.assign(searchForm, { keyword: '', brand: '', channel: '', settlement_method: '', status: '' })
   pagination.page = 1
   triggerTableLoading()
 }
@@ -319,8 +443,38 @@ const handleReset = () => {
 const handleAdd = () => {
   editingId.value = null
   dialogTitle.value = '新增店铺'
-  Object.assign(formData, { name: '', code: '', sapCode: '', brandFeeRate: '', brand: '', channel: '', company: '', shortName: '', settlementMethod: '', settlementNote: '', status: '营业中' })
+  Object.assign(formData, {
+    name: '', code: '', sap_code: '', brand_fee_rate: '', brand: '', channel: '',
+    company: '', short_name: '', settlement_method: '', settlement_note: '', status: '营业中'
+  })
   dialogVisible.value = true
+  // 新增模式下启用表单
+  setTimeout(() => {
+    if (formRef.value) formRef.value.disabled = false
+  }, 100)
+}
+
+const handleView = (row) => {
+  dialogTitle.value = '查看店铺'
+  editingId.value = null
+  Object.assign(formData, {
+    name: row.name,
+    code: row.code,
+    sap_code: row.sap_code,
+    brand_fee_rate: row.brand_fee_rate,
+    brand: row.brand,
+    channel: row.channel,
+    company: row.company,
+    short_name: row.short_name,
+    settlement_method: row.settlement_method,
+    settlement_note: row.settlement_note,
+    status: row.status
+  })
+  dialogVisible.value = true
+  // 查看模式下禁用表单
+  setTimeout(() => {
+    if (formRef.value) formRef.value.disabled = true
+  }, 100)
 }
 
 const handleEdit = (row) => {
@@ -328,9 +482,13 @@ const handleEdit = (row) => {
   dialogTitle.value = '编辑店铺'
   Object.assign(formData, {
     ...row,
-    brandFeeRate: row.brandFeeRate ? row.brandFeeRate.replace('%', '') : ''
+    brand_fee_rate: row.brand_fee_rate ? row.brand_fee_rate.replace('%', '') : ''
   })
   dialogVisible.value = true
+  // 编辑模式下启用表单
+  setTimeout(() => {
+    if (formRef.value) formRef.value.disabled = false
+  }, 100)
 }
 
 /**
@@ -341,12 +499,17 @@ const handleEdit = (row) => {
  * - 操作完成后调用 saveData() 持久化
  */
 const handleSubmit = async () => {
+  // 查看模式下不提交
+  if (editingId.value === null && dialogTitle.value === '查看店铺') {
+    dialogVisible.value = false
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   submitLoading.value = true
   const submitData = { ...formData }
-  if (submitData.brandFeeRate && !submitData.brandFeeRate.endsWith('%')) {
-    submitData.brandFeeRate = submitData.brandFeeRate + '%'
+  if (submitData.brand_fee_rate && !submitData.brand_fee_rate.endsWith('%')) {
+    submitData.brand_fee_rate = submitData.brand_fee_rate + '%'
   }
   setTimeout(() => {
     if (editingId.value) {
@@ -378,8 +541,8 @@ const handleDelete = (row) => {
 const handleExport = () => {
   exportLoading.value = true
   try {
-    const headers = ['ID', '店铺名', '店铺编码', 'SAP店铺编码', '品牌费提点', '品牌', '渠道', '公司主体', '简称', '财务结算方式', '结算说明', '状态']
-    const rows = allData.value.map(d => [d.id, d.name, d.code, d.sapCode, d.brandFeeRate, d.brand, d.channel, d.company, d.shortName, d.settlementMethod, d.settlementNote, d.status])
+    const headers = ['ID', '店铺名', '简称', '店铺编码', 'SAP店铺编码', '品牌', '渠道', '品牌费提点', '公司主体', '结算方式', '结算说明', '状态']
+    const rows = allData.value.map(d => [d.id, d.name, d.short_name, d.code, d.sap_code, d.brand, d.channel, d.brand_fee_rate, d.company, d.settlement_method, d.settlement_note, d.status])
     const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(c => `"${c ?? ''}"`).join(',')).join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
