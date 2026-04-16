@@ -1,0 +1,27 @@
+# ===== 通用 =====
+.DS_Store
+Thumbs.db
+*.log
+*.local
+
+# ===== frontend-admin =====
+frontend-admin/node_modules/
+frontend-admin/dist/
+frontend-admin/dist-ssr/
+frontend-admin/.env
+frontend-admin/.env.local
+frontend-admin/.env.*.local
+frontend-admin/npm-debug.log*
+frontend-admin/yarn-debug.log*
+frontend-admin/yarn-error.log*
+frontend-admin/pnpm-debug.log*
+
+# ===== IDE =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
